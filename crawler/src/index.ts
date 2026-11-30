@@ -6,23 +6,27 @@ import {
   getSiteMap,
 } from "./sitemap-discovery.ts";
 import { producer } from "./queue/queue.config.ts";
+import { writeFile } from "fs/promises";
 
 const app = new Hono();
 
 app.get("/urls", async (c) => {
-  const url = new URL("https://www.va.gov");
+  const url = new URL("https://www.nowfoods.com/");
   const sitemapString = await getSiteMap(url);
+  console.log(`Simtemap`, sitemapString)
   const getSitemapUrls = extractUrlsFromSitemap(sitemapString);
 
   const allUrls = await crawlSitemaps(getSitemapUrls);
 
-  await producer.connect();
-  await producer.send({
-    topic: "website-scraper",
-    messages: allUrls.map((item) => ({
-      value: item,
-    })),
-  });
+  await writeFile("urls.txt", allUrls);
+
+  // await producer.connect();
+  // await producer.send({
+  //   topic: "website-scraper",
+  //   messages: allUrls.map((item) => ({
+  //     value: item,
+  //   })),
+  // });
 
   return c.json({
     urls: allUrls.length,

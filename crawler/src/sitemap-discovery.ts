@@ -1,3 +1,14 @@
+const BROWSER_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9",
+  "Accept-Encoding": "gzip, deflate, br",
+  Connection: "keep-alive",
+  "Upgrade-Insecure-Requests": "1",
+  "Cache-Control": "max-age=0",
+};
+
 export async function getSiteMap(url: URL) {
   const origin = url.origin;
 
@@ -27,12 +38,16 @@ export async function getSiteMap(url: URL) {
     try {
       const fetcher = await fetch(link, {
         method: "GET",
-        headers: {
-          "Content-Type": "application/xml",
-        },
+        headers: BROWSER_HEADERS,
       });
 
       const dataString = await fetcher.text();
+
+      if (dataString.includes("challenges.cloudflare.com")) {
+        console.warn("Cloudflare challenge detected for", link);
+        continue;
+      }
+
       return dataString;
     } catch (error) {
       console.error("Error: ", error);
@@ -61,10 +76,15 @@ export async function crawlSitemaps(
     }
 
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: BROWSER_HEADERS });
       if (!res.ok) continue;
 
       const xml = await res.text();
+
+      if (xml.includes("challenges.cloudflare.com")) {
+        console.warn("Cloudflare challenge detected for", url);
+        continue;
+      }
 
       const locUrls = extractUrlsFromSitemap(xml);
 

@@ -1,0 +1,19 @@
+{
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.6",
+    "hono": "^4.10.7",
+    "kafkajs": "^2.2.4",
+    "playwright": "^1.57.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1"
+  },
+  "scripts": {
+    "start": "node --watch src/index.ts",
+    "install:browsers": "npx playwright install chromium"
+  }
+}
